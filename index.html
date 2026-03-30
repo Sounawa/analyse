@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bien-être Holistique - Votre protocole personnalisé</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#5a8a7a',
+            'primary-light': '#a8c9bc',
+            'primary-dark': '#3d6b5a',
+            cream: '#faf8f5',
+            sand: '#f0ebe3',
+            terracotta: '#c4937a',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .wellness-gradient {
+      background: linear-gradient(135deg, #faf8f5 0%, #e8f0ed 50%, #faf8f5 100%);
+    }
+    .breathe {
+      animation: breathe 4s ease-in-out infinite;
+    }
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.02); opacity: 0.9; }
+    }
+    .fade-in {
+      animation: fadeIn 0.5s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px -5px rgba(90, 138, 122, 0.15);
+    }
+  </style>
+</head>
+<body class="wellness-gradient min-h-screen">
+  
+  <!-- Header -->
+  <header class="py-6 border-b border-gray-200">
+    <div class="max-w-4xl mx-auto px-4 flex items-center justify-center gap-3">
+      <svg class="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+      </svg>
+      <h1 class="text-2xl font-bold text-gray-800">Bien-être Holistique</h1>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-4xl mx-auto px-4 py-8">
+    
+    <!-- Import Section -->
+    <div id="importSection" class="fade-in">
+      <div class="text-center mb-8">
+        <h2 class="text-xl font-semibold text-gray-800 mb-2">Importez votre évaluation holistique</h2>
+        <p class="text-gray-600">Collez le texte complet de votre évaluation pour recevoir un protocole personnalisé</p>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-lg p-6 card-hover transition-all">
+        <label class="block text-sm font-medium text-gray-700 mb-2">Texte de l'évaluation</label>
+        <textarea 
+          id="rawText" 
+          class="w-full h-64 p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent font-mono text-sm"
+          placeholder="Collez votre évaluation ici...
+
+═══════════════════════════════════════════════════════════════
+                    ÉVALUATION HOLISTIQUE
+═══════════════════════════════════════════════════════════════
+
+📅 Date: ...
+🕐 Heure: ...
+
+┌───────────────────────────────────────────────────────────────
+│ PRÉSENTATION
+├───────────────────────────────────────────────────────────────
+│ Nom: ...
+│ Âge: ...
+..."></textarea>
+        
+        <div id="parseError" class="hidden mt-3 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+          ⚠️ Impossible de parser l'évaluation. Vérifiez le format.
+        </div>
+
+        <div class="flex justify-end gap-3 mt-4">
+          <button 
+            onclick="clearText()"
+            class="px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors">
+            Effacer
+          </button>
+          <button 
+            onclick="parseText()"
+            class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors flex items-center gap-2">
+            <span>Analyser l'évaluation</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Parsed Data Section -->
+    <div id="parsedSection" class="hidden fade-in">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center gap-2 text-green-600 mb-2">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span class="text-lg font-semibold">Évaluation importée</span>
+        </div>
+        <p class="text-gray-600">Vérifiez les informations extraites</p>
+      </div>
+
+      <!-- Presentation Card -->
+      <div class="bg-white rounded-xl shadow-lg p-6 mb-4 card-hover transition-all">
+        <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800 mb-4">
+          <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+          </svg>
+          Présentation
+        </h3>
+        <div class="grid md:grid-cols-3 gap-4 mb-4">
+          <div>
+            <span class="text-sm text-gray-500">Nom</span>
+            <p id="displayNom" class="font-medium text-gray-800">-</p>
+          </div>
+          <div>
+            <span class="text-sm text-gray-500">Âge</span>
+            <p id="displayAge" class="font-medium text-gray-800">-</p>
+          </div>
+          <div>
+            <span class="text-sm text-gray-500">Genre</span>
+            <p id="displayGenre" class="font-medium text-gray-800">-</p>
+          </div>
+        </div>
+        <div>
+          <span class="text-sm text-gray-500">Raison de l'évaluation</span>
+          <p id="displayRaison" class="mt-1 text-sm bg-gray-50 p-3 rounded-lg text-gray-700">-</p>
+        </div>
+      </div>
+
+      <!-- Emotions Cards -->
+      <div class="grid md:grid-cols-2 gap-4 mb-4">
+        <!-- Colère -->
+        <div class="bg-white rounded-xl shadow-lg p-5 card-hover transition-all">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="flex items-center gap-2 font-semibold text-gray-800">
+              <span class="text-xl">🔥</span> Colère
+            </h4>
+            <span id="badgeColere" class="px-2 py-1 text-xs font-medium rounded-full bg-yellow-100 text-yellow-700">-</span>
+          </div>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between"><span class="text-gray-500">Fréquence</span><span id="colereFreq" class="font-medium">-</span></div>
+            <div class="flex justify-between"><span class="text-gray-500">Intensité</span><span id="colereInt" class="font-medium">-</span></div>
+          </div>
+        </div>
+
+        <!-- Peur -->
+        <div class="bg-white rounded-xl shadow-lg p-5 card-hover transition-all">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="flex items-center gap-2 font-semibold text-gray-800">
+              <span class="text-xl">⚡</span> Peur/Anxiété
+            </h4>
+            <span id="badgePeur" class="px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-700">-</span>
+          </div>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between"><span class="text-gray-500">Fréquence</span><span id="peurFreq" class="font-medium">-</span></div>
+            <div class="flex justify-between"><span class="text-gray-500">Intensité</span><span id="peurInt" class="font-medium">-</span></div>
+          </div>
+        </div>
+
+        <!-- Tristesse -->
+        <div class="bg-white rounded-xl shadow-lg p-5 card-hover transition-all">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="flex items-center gap-2 font-semibold text-gray-800">
+              <span class="text-xl">🌧️</span> Tristesse
+            </h4>
+            <span id="badgeTristesse" class="px-2 py-1 text-xs font-medium rounded-full bg-yellow-100 text-yellow-700">-</span>
+          </div>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between"><span class="text-gray-500">Fréquence</span><span id="tristesseFreq" class="font-medium">-</span></div>
+            <div class="flex justify-between"><span class="text-gray-500">Intensité</span><span id="tristesseInt" class="font-medium">-</span></div>
+          </div>
+        </div>
+
+        <!-- Obsessions -->
+        <div class="bg-white rounded-xl shadow-lg p-5 card-hover transition-all">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="flex items-center gap-2 font-semibold text-gray-800">
+              <span class="text-xl">🧠</span> Obsessions
+            </h4>
+            <span id="badgeObsessions" class="px-2 py-1 text-xs font-medium rounded-full bg-red-100 text-red-700">-</span>
+          </div>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between"><span class="text-gray-500">Fréquence</span><span id="obsFreq" class="font-medium">-</span></div>
+            <div class="flex justify-between"><span class="text-gray-500">Impact</span><span id="obsImpact" class="font-medium">-</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vie Quotidienne -->
+      <div class="bg-white rounded-xl shadow-lg p-6 mb-6 card-hover transition-all">
+        <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800 mb-4">
+          <span class="text-xl">☀️</span> Vie Quotidienne
+        </h3>
+        <div class="grid grid-cols-5 gap-4 text-center">
+          <div>
+            <div class="text-2xl font-bold text-primary" id="vieSommeil">-</div>
+            <div class="text-xs text-gray-500">Qualité sommeil</div>
+          </div>
+          <div>
+            <div class="text-sm font-medium text-gray-800" id="vieActivite">-</div>
+            <div class="text-xs text-gray-500">Activité physique</div>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-primary" id="vieSocial">-</div>
+            <div class="text-xs text-gray-500">Interactions sociales</div>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-primary" id="vieStress">-</div>
+            <div class="text-xs text-gray-500">Stress travail</div>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-primary" id="vieSatisfaction">-</div>
+            <div class="text-xs text-gray-500">Satisfaction vie</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex justify-center gap-4">
+        <button 
+          onclick="goBack()"
+          class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+          Modifier
+        </button>
+        <button 
+          onclick="generateProtocol()"
+          class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+          </svg>
+          <span>Générer mon protocole</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading Section -->
+    <div id="loadingSection" class="hidden fade-in">
+      <div class="flex flex-col items-center justify-center py-20">
+        <div class="relative mb-8">
+          <div class="w-24 h-24 rounded-full border-4 border-primary/20 flex items-center justify-center">
+            <svg class="w-10 h-10 text-primary breathe" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+            </svg>
+          </div>
+          <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-primary animate-spin"></div>
+        </div>
+        
+        <h3 class="text-xl font-semibold text-gray-800 mb-2">Analyse en cours...</h3>
+        <p class="text-gray-600 text-center max-w-md mb-4">
+          Notre système analyse votre évaluation holistique pour créer votre protocole personnalisé.
+        </p>
+        <p class="text-amber-600 font-medium text-sm mb-6">
+          ⏱️ Cette analyse peut prendre 1 à 2 minutes, merci de votre patience...
+        </p>
+        
+        <div class="space-y-2 text-sm text-gray-500">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-primary animate-pulse" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+            </svg>
+            <span>Analyse des profils émotionnels</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-purple-500 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+            </svg>
+            <span>Identification des causes profondes</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-rose-500 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+            </svg>
+            <span>Génération des recommandations personnalisées</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Protocol Section -->
+    <div id="protocolSection" class="hidden fade-in">
+      <div class="text-center mb-8">
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">Votre Protocole Personnalisé</h2>
+        <p class="text-gray-600">Recommandations adaptées à votre évaluation holistique</p>
+        <div id="protocolUser" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 mt-3">
+          <svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+          </svg>
+          <span id="protocolUserName" class="font-medium text-primary">-</span>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div id="summaryCard" class="bg-gradient-to-r from-primary-light/20 to-primary/10 border-2 border-primary/20 rounded-xl p-6 mb-6">
+        <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800 mb-3">
+          <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+          </svg>
+          Synthèse de votre analyse
+        </h3>
+        <p id="protocolSummary" class="text-gray-700 leading-relaxed whitespace-pre-line">-</p>
+      </div>
+
+      <!-- Tabs -->
+      <div class="mb-4">
+        <div class="flex border-b border-gray-200">
+          <button onclick="showTab('techniques')" id="tabTechniques" class="tab-btn px-4 py-2 text-primary border-b-2 border-primary font-medium">
+            🧘 Techniques
+          </button>
+          <button onclick="showTab('nutrition')" id="tabNutrition" class="tab-btn px-4 py-2 text-gray-500 hover:text-gray-700">
+            🍎 Nutrition
+          </button>
+          <button onclick="showTab('naturopathy')" id="tabNaturopathy" class="tab-btn px-4 py-2 text-gray-500 hover:text-gray-700">
+            🌱 Naturopathie
+          </button>
+          <button onclick="showTab('lifestyle')" id="tabLifestyle" class="tab-btn px-4 py-2 text-gray-500 hover:text-gray-700">
+            ☀️ Mode de vie
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab Content -->
+      <div id="tabContent" class="space-y-4">
+        <!-- Content will be injected here -->
+      </div>
+
+      <!-- Actions -->
+      <div class="flex justify-center gap-4 mt-8">
+        <button onclick="goBack()" class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          Nouvelle évaluation
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="py-4 text-center text-sm text-gray-500 border-t border-gray-200 bg-white/50">
+    Bien-être Holistique — Votre santé, notre priorité
+  </footer>
+
+  <script>
+    // State
+    let anamnesis = null;
+    let protocol = null;
+    let currentTab = 'techniques';
+
+    // Show/Hide sections
+    function showSection(id) {
+      ['importSection', 'parsedSection', 'loadingSection', 'protocolSection'].forEach(s => {
+        document.getElementById(s).classList.add('hidden');
+      });
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    // Clear text
+    function clearText() {
+      document.getElementById('rawText').value = '';
+      document.getElementById('parseError').classList.add('hidden');
+    }
+
+    // Go back
+    function goBack() {
+      anamnesis = null;
+      protocol = null;
+      showSection('importSection');
+    }
+
+    // Parse anamnese text
+    function parseText() {
+      const text = document.getElementById('rawText').value;
+      if (!text.trim()) return;
+
+      anamnesis = parseAnamnese(text);
+      
+      if (anamnesis) {
+        displayParsedData();
+        document.getElementById('parseError').classList.add('hidden');
+        showSection('parsedSection');
+      } else {
+        document.getElementById('parseError').classList.remove('hidden');
+      }
+    }
+
+    // Parse the anamnese text
+    function parseAnamnese(text) {
+      try {
+        const data = {
+          presentation: { nom: '', age: 0, genre: '', raison: '' },
+          emotions: {
+            colere: { score: 0, niveau: '', frequence: 0, intensite: 0 },
+            peurAnxiete: { score: 0, niveau: '', frequence: 0, intensite: 0 },
+            tristesse: { score: 0, niveau: '', frequence: 0, intensite: 0 },
+            obsessions: { score: 0, niveau: '', frequence: 0, impact: 0 }
+          },
+          vieQuotidienne: { qualiteSommeil: 0, activitePhysique: '', interactionsSociales: 0, stressTravail: 0, satisfactionVie: 0 }
+        };
+
+        // Extract presentation
+        const nomMatch = text.match(/│ Nom:\s*(.+)/);
+        if (nomMatch) data.presentation.nom = nomMatch[1].trim();
+        
+        const ageMatch = text.match(/│ Âge:\s*(\d+)/);
+        if (ageMatch) data.presentation.age = parseInt(ageMatch[1]);
+        
+        const genreMatch = text.match(/│ Genre:\s*(.+)/);
+        if (genreMatch) data.presentation.genre = genreMatch[1].trim();
+        
+        const raisonMatch = text.match(/│ Raison:\s*([\s\S]*?)(?=\n┌|═══)/);
+        if (raisonMatch) data.presentation.raison = raisonMatch[1].trim();
+
+        // Extract emotions - Colère
+        const colereSection = text.match(/🔥 COLÈRE[\s\S]*?(?=┌═|⚡|🌧️|🧠|☀️|═══ FIN)/);
+        if (colereSection) {
+          const s = colereSection[0];
+          const scoreMatch = s.match(/Score:\s*(\w+)\s*\(([\d.]+)\/10\)/);
+          if (scoreMatch) {
+            data.emotions.colere.niveau = scoreMatch[1];
+            data.emotions.colere.score = parseFloat(scoreMatch[2]);
+          }
+          const freqMatch = s.match(/Fréquence:\s*(\d+)\/10/);
+          if (freqMatch) data.emotions.colere.frequence = parseInt(freqMatch[1]);
+          const intMatch = s.match(/Intensité:\s*(\d+)\/10/);
+          if (intMatch) data.emotions.colere.intensite = parseInt(intMatch[1]);
+        }
+
+        // Extract emotions - Peur
+        const peurSection = text.match(/⚡ PEUR\/ANXIÉTÉ[\s\S]*?(?=┌═|🌧️|🧠|☀️|═══ FIN)/);
+        if (peurSection) {
+          const s = peurSection[0];
+          const scoreMatch = s.match(/Score:\s*(\w+)\s*\(([\d.]+)\/10\)/);
+          if (scoreMatch) {
+            data.emotions.peurAnxiete.niveau = scoreMatch[1];
+            data.emotions.peurAnxiete.score = parseFloat(scoreMatch[2]);
+          }
+          const freqMatch = s.match(/Fréquence:\s*(\d+)\/10/);
+          if (freqMatch) data.emotions.peurAnxiete.frequence = parseInt(freqMatch[1]);
+          const intMatch = s.match(/Intensité:\s*(\d+)\/10/);
+          if (intMatch) data.emotions.peurAnxiete.intensite = parseInt(intMatch[1]);
+        }
+
+        // Extract emotions - Tristesse
+        const tristesseSection = text.match(/🌧️ TRISTESSE[\s\S]*?(?=┌═|🧠|☀️|═══ FIN)/);
+        if (tristesseSection) {
+          const s = tristesseSection[0];
+          const scoreMatch = s.match(/Score:\s*(\w+)\s*\(([\d.]+)\/10\)/);
+          if (scoreMatch) {
+            data.emotions.tristesse.niveau = scoreMatch[1];
+            data.emotions.tristesse.score = parseFloat(scoreMatch[2]);
+          }
+          const freqMatch = s.match(/Fréquence:\s*(\d+)\/10/);
+          if (freqMatch) data.emotions.tristesse.frequence = parseInt(freqMatch[1]);
+          const intMatch = s.match(/Intensité:\s*(\d+)\/10/);
+          if (intMatch) data.emotions.tristesse.intensite = parseInt(intMatch[1]);
+        }
+
+        // Extract emotions - Obsessions
+        const obsessionsSection = text.match(/🧠 OBSESSIONS[\s\S]*?(?=┌═|☀️|═══ FIN)/);
+        if (obsessionsSection) {
+          const s = obsessionsSection[0];
+          const scoreMatch = s.match(/Score:\s*(\w+)\s*\(([\d.]+)\/10\)/);
+          if (scoreMatch) {
+            data.emotions.obsessions.niveau = scoreMatch[1];
+            data.emotions.obsessions.score = parseFloat(scoreMatch[2]);
+          }
+          const freqMatch = s.match(/Fréquence:\s*(\d+)\/10/);
+          if (freqMatch) data.emotions.obsessions.frequence = parseInt(freqMatch[1]);
+          const impactMatch = s.match(/Impact:\s*(\d+)\/10/);
+          if (impactMatch) data.emotions.obsessions.impact = parseInt(impactMatch[1]);
+        }
+
+        // Extract vie quotidienne
+        const vieSection = text.match(/☀️ VIE QUOTIDIENNE[\s\S]*?(?=═══ FIN|$)/);
+        if (vieSection) {
+          const s = vieSection[0];
+          const sommeilMatch = s.match(/Qualité du sommeil:\s*(\d+)\/10/);
+          if (sommeilMatch) data.vieQuotidienne.qualiteSommeil = parseInt(sommeilMatch[1]);
+          const activiteMatch = s.match(/Activité physique:\s*(.+)/);
+          if (activiteMatch) data.vieQuotidienne.activitePhysique = activiteMatch[1].trim();
+          const socialMatch = s.match(/Interactions sociales:\s*(\d+)\/10/);
+          if (socialMatch) data.vieQuotidienne.interactionsSociales = parseInt(socialMatch[1]);
+          const stressMatch = s.match(/Stress travail\/études:\s*(\d+)\/10/);
+          if (stressMatch) data.vieQuotidienne.stressTravail = parseInt(stressMatch[1]);
+          const satisfactionMatch = s.match(/Satisfaction de vie:\s*(\d+)\/10/);
+          if (satisfactionMatch) data.vieQuotidienne.satisfactionVie = parseInt(satisfactionMatch[1]);
+        }
+
+        return data;
+      } catch (e) {
+        console.error('Parse error:', e);
+        return null;
+      }
+    }
+
+    // Display parsed data
+    function displayParsedData() {
+      if (!anamnesis) return;
+
+      document.getElementById('displayNom').textContent = anamnesis.presentation.nom || '-';
+      document.getElementById('displayAge').textContent = anamnesis.presentation.age ? anamnesis.presentation.age + ' ans' : '-';
+      document.getElementById('displayGenre').textContent = anamnesis.presentation.genre || '-';
+      document.getElementById('displayRaison').textContent = anamnesis.presentation.raison || '-';
+
+      // Emotions
+      document.getElementById('badgeColere').textContent = anamnesis.emotions.colere.niveau + ' (' + anamnesis.emotions.colere.score + '/10)';
+      document.getElementById('colereFreq').textContent = anamnesis.emotions.colere.frequence + '/10';
+      document.getElementById('colereInt').textContent = anamnesis.emotions.colere.intensite + '/10';
+
+      document.getElementById('badgePeur').textContent = anamnesis.emotions.peurAnxiete.niveau + ' (' + anamnesis.emotions.peurAnxiete.score + '/10)';
+      document.getElementById('peurFreq').textContent = anamnesis.emotions.peurAnxiete.frequence + '/10';
+      document.getElementById('peurInt').textContent = anamnesis.emotions.peurAnxiete.intensite + '/10';
+
+      document.getElementById('badgeTristesse').textContent = anamnesis.emotions.tristesse.niveau + ' (' + anamnesis.emotions.tristesse.score + '/10)';
+      document.getElementById('tristesseFreq').textContent = anamnesis.emotions.tristesse.frequence + '/10';
+      document.getElementById('tristesseInt').textContent = anamnesis.emotions.tristesse.intensite + '/10';
+
+      document.getElementById('badgeObsessions').textContent = anamnesis.emotions.obsessions.niveau + ' (' + anamnesis.emotions.obsessions.score + '/10)';
+      document.getElementById('obsFreq').textContent = anamnesis.emotions.obsessions.frequence + '/10';
+      document.getElementById('obsImpact').textContent = anamnesis.emotions.obsessions.impact + '/10';
+
+      // Vie quotidienne
+      document.getElementById('vieSommeil').textContent = anamnesis.vieQuotidienne.qualiteSommeil + '/10';
+      document.getElementById('vieActivite').textContent = anamnesis.vieQuotidienne.activitePhysique || '-';
+      document.getElementById('vieSocial').textContent = anamnesis.vieQuotidienne.interactionsSociales + '/10';
+      document.getElementById('vieStress').textContent = anamnesis.vieQuotidienne.stressTravail + '/10';
+      document.getElementById('vieSatisfaction').textContent = anamnesis.vieQuotidienne.satisfactionVie + '/10';
+
+      // Color badges based on severity
+      colorBadge('badgeColere', anamnesis.emotions.colere.niveau);
+      colorBadge('badgePeur', anamnesis.emotions.peurAnxiete.niveau);
+      colorBadge('badgeTristesse', anamnesis.emotions.tristesse.niveau);
+      colorBadge('badgeObsessions', anamnesis.emotions.obsessions.niveau);
+    }
+
+    function colorBadge(id, niveau) {
+      const el = document.getElementById(id);
+      el.className = 'px-2 py-1 text-xs font-medium rounded-full';
+      const n = niveau.toLowerCase();
+      if (n === 'léger') {
+        el.classList.add('bg-green-100', 'text-green-700');
+      } else if (n === 'modéré') {
+        el.classList.add('bg-yellow-100', 'text-yellow-700');
+      } else if (n === 'sévère') {
+        el.classList.add('bg-red-100', 'text-red-700');
+      } else {
+        el.classList.add('bg-gray-100', 'text-gray-700');
+      }
+    }
+
+    // Generate protocol
+    async function generateProtocol() {
+      if (!anamnesis) return;
+
+      showSection('loadingSection');
+
+      try {
+        const response = await fetch('/api/analyze-holistic', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(anamnesis),
+        });
+
+        const data = await response.json();
+        
+        if (data.protocol) {
+          protocol = data.protocol;
+          displayProtocol();
+          showSection('protocolSection');
+        } else {
+          alert('Erreur: ' + (data.error || 'Impossible de générer le protocole'));
+          showSection('parsedSection');
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Erreur lors de l\'analyse: ' + error.message);
+        showSection('parsedSection');
+      }
+    }
+
+    // Display protocol
+    function displayProtocol() {
+      if (!protocol) return;
+
+      document.getElementById('protocolUserName').textContent = anamnesis.presentation.nom;
+      document.getElementById('protocolSummary').textContent = protocol.analysisSummary;
+
+      showTab('techniques');
+    }
+
+    // Show tab
+    function showTab(tab) {
+      currentTab = tab;
+
+      // Update tab buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('text-primary', 'border-b-2', 'border-primary', 'font-medium');
+        btn.classList.add('text-gray-500');
+      });
+      const activeBtn = document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1));
+      if (activeBtn) {
+        activeBtn.classList.remove('text-gray-500');
+        activeBtn.classList.add('text-primary', 'border-b-2', 'border-primary', 'font-medium');
+      }
+
+      // Display content
+      const content = document.getElementById('tabContent');
+      const items = protocol[tab] || [];
+
+      content.innerHTML = items.map((item, index) => `
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover transition-all">
+          <div class="flex">
+            <div class="w-1 bg-gradient-to-b from-primary to-primary/50"></div>
+            <div class="flex-1 p-5">
+              <div class="flex items-start justify-between mb-2">
+                <h4 class="font-semibold text-gray-800">${item.title}</h4>
+                <span class="px-2 py-1 text-xs font-medium rounded-full ${getPriorityClass(item.priority)}">
+                  ${getPriorityLabel(item.priority)}
+                </span>
+              </div>
+              <p class="text-gray-600 text-sm mb-3">${item.description}</p>
+              <div class="bg-gray-50 rounded-lg p-3 mb-3">
+                <h5 class="text-xs font-medium text-gray-700 mb-1">📋 Instructions</h5>
+                <p class="text-sm text-gray-600 whitespace-pre-line">${item.instructions}</p>
+              </div>
+              <div class="flex gap-4 text-xs text-gray-500">
+                <span>⏱️ Fréquence: ${item.frequency}</span>
+                <span>📅 Durée: ${item.duration}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function getPriorityClass(priority) {
+      if (priority === 1) return 'bg-red-100 text-red-700';
+      if (priority === 2) return 'bg-amber-100 text-amber-700';
+      return 'bg-green-100 text-green-700';
+    }
+
+    function getPriorityLabel(priority) {
+      if (priority === 1) return 'Priorité haute';
+      if (priority === 2) return 'Priorité moyenne';
+      return 'Priorité basse';
+    }
+  </script>
+</body>
+</html>
